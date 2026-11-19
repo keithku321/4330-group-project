@@ -1,0 +1,9 @@
+{
+  "chunk_size": 600,
+  "docs": 20,
+  "index_time_s": 19335.5,
+  "prompt_tokens": 1435599,
+  "completion_tokens": 665888,
+  "total_tokens": 2101487,
+  "call_count": 405
+}

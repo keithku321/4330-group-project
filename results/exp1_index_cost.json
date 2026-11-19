@@ -1,0 +1,8 @@
+{
+  "docs": 20,
+  "index_time_s": 9659.4,
+  "prompt_tokens": 681579,
+  "completion_tokens": 334531,
+  "total_tokens": 1016110,
+  "call_count": 156
+}
