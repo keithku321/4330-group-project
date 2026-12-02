@@ -226,6 +226,15 @@ A 2x2 grid in `mix` mode: chunk size 600 / 1200 x top-k 20 / 40. top-k is how ma
 
 Faithfulness here is judged against everything LightRAG gave the LLM: the chunk text and the entity and relation descriptions.
 
+## Improvement: reranking
+
+```
+.venv\Scripts\python -X utf8 src\exp4.py run      # mix top-k 40, mix top-k 20 and naive mode with the reranker; about 2 hours, resumable
+.venv\Scripts\python -X utf8 src\exp4.py report   # paired comparison with the Exp 2/3 answers; writes results\exp4_summary.csv
+```
+
+`src\rerank.py` scores LightRAG's candidate chunks with `BAAI/bge-reranker-v2-m3` (about 2.3 GB, downloaded once with `hf download BAAI/bge-reranker-v2-m3`) on the CPU, so latency includes CPU reranking time. `exp4.py score` judges each reranked answer and its unreranked twin with the configured judge, several at a time (`--workers`, default 4), into `exp4_scores.jsonl` in that judge's folder; `report` then adds faithfulness and answer relevancy. The local run was judged by Gemini 4 Carbon (Low) through the Antigravity CLI (`$env:LIGHTRAG_JUDGE_BACKEND='agy'`), because the DeepSeek account had no balance; those scores are not comparable with any other judge's. `export.py` does not include these results.
+
 ## Export
 
 ```

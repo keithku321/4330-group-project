@@ -74,8 +74,8 @@ DSH_JUDGE_EFFORT = os.environ.get("LIGHTRAG_DSH_EFFORT", "").strip() or None
 def _choose_judge_backend():
     explicit = os.environ.get("LIGHTRAG_JUDGE_BACKEND", "").strip().lower()
     if explicit:
-        if explicit not in {"dsh", "ollama"}:
-            raise ValueError(f"LIGHTRAG_JUDGE_BACKEND must be 'dsh' or 'ollama', not {explicit!r}")
+        if explicit not in {"dsh", "ollama", "agy"}:
+            raise ValueError(f"LIGHTRAG_JUDGE_BACKEND must be 'dsh', 'ollama' or 'agy', not {explicit!r}")
         return explicit
     if DSH_CLI.is_file():
         return "dsh"
@@ -85,6 +85,10 @@ def _choose_judge_backend():
 
 
 JUDGE_BACKEND = _choose_judge_backend()
+# "agy" (opt-in only): Gemini through the Antigravity CLI on its signed-in account, used for the reranking improvement
+# while the DeepSeek account has no balance. A different judge, so it gets its own JUDGE_DIR like any other.
+AGY_CLI = os.environ.get("LIGHTRAG_AGY_CLI", "").strip() or "agy"
+AGY_JUDGE_MODEL = os.environ.get("LIGHTRAG_AGY_MODEL", "").strip() or "gemini-4-carbon-low"
 
 # How a DeepSeek judgement reaches DSH. "desktop": through the optional dsh-lightrag-judge plugin (kept outside this
 # repository, in github.com/Test-Plus-XD/DSH-Discord-AutoReply under lightrag-judge/) inside the
@@ -166,6 +170,10 @@ if JUDGE_BACKEND == "dsh":
                   f"effort {DSH_JUDGE_EFFORT or 'default (high)'}")
     JUDGE_DIR = RESULTS / ("judge_" + DSH_JUDGE_MODEL + (f"_{DSH_JUDGE_EFFORT}" if DSH_JUDGE_EFFORT else ""))
     JUDGE_MODEL_ID = DSH_JUDGE_MODEL + (f" (effort {DSH_JUDGE_EFFORT})" if DSH_JUDGE_EFFORT else "")
+elif JUDGE_BACKEND == "agy":
+    JUDGE_NAME = f"{AGY_JUDGE_MODEL} via Antigravity CLI (account)"
+    JUDGE_DIR = RESULTS / ("judge_" + AGY_JUDGE_MODEL)
+    JUDGE_MODEL_ID = AGY_JUDGE_MODEL
 else:
     JUDGE_NAME = f"{JUDGE_MODEL} via Ollama"
     JUDGE_DIR = RESULTS
@@ -173,6 +181,7 @@ else:
 JUDGE_NAME += f", mean of {JUDGE_REPEATS} judging{'s' if JUDGE_REPEATS > 1 else ''}"
 EMBED_MODEL = "bge-m3:latest"
 EMBED_DIM = 1024
+RERANK_MODEL = "BAAI/bge-reranker-v2-m3"   # improvement (exp4.py); Exp 1-3 run without a reranker
 
 # 16k context keeps a 14B model fully on a 16 GB GPU; LightRAG's default 30k budget would spill to CPU.
 NUM_CTX = 16384

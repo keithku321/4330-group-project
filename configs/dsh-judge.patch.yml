@@ -41,12 +41,8 @@
 - id: session-title-llm
   disabled: true
 
-# No tools: the judge must not read files, run commands, search the web or delegate. The tool mode is pinned to
-# native so a DSH_TOOLS_MODE set elsewhere cannot add DSH's code-execution (PTC) tool.
-- id: tools
-  name: "@deepseek-ai/dsh-tools"
-  config:
-    mode: native
+# No tools: the judge must not read files, run commands, search the web or delegate. (Newer DSH builds reject
+# tools.mode: native, so the tools plugin keeps its default; every tool plugin below is disabled.)
 - id: plan-mode
   disabled: true
 - id: tool-pwsh

@@ -18,7 +18,7 @@ Everything below comes from the local run with qwen2.5:14b. **No GPT-4o-mini / C
 | Exp 1: naive RAG vs LightRAG (default `mix` mode) | **Done** locally, 46 questions, one run each |
 | Exp 2: chunk size 600 / 1200 x top-k 20 / 40 | **Done** locally (13-Nov-2026), 46 questions, one run each |
 | Exp 3: the five query modes | **Done** locally, 46 questions, one run each |
-| Improvement | Not started |
+| Improvement: reranking (`exp4.py`, bge-reranker-v2-m3) | **Run** locally, 46 questions, judge-free metrics only (`results/exp4_summary.csv`, not exported here): no improvement over the same settings without it, apart from one more hit at top-k 20 and in naive mode. RAGAS not scored |
 | Colab run with GPT-4o-mini | Not done |
 
 ## Exp 2 results (mix mode, mean over 46 questions)

@@ -11,6 +11,10 @@ huggingface_hub
 numpy
 tiktoken
 
+# Improvement: local cross-encoder reranker (CPU build of torch; src/rerank.py)
+torch
+transformers
+
 # Evaluation stack (see README.md, "Evaluation")
 ragas
 openai
@@ -18,5 +22,6 @@ langchain-ollama
 # Held below 0.4 because ragas still imports ChatVertexAI, which langchain-community 0.4 removed.
 langchain-community<0.4
 
-# Used by the Colab notebook only
+# Used by the Colab notebook, and by src/report_data.py (Excel workbook of the report data)
 pandas
+openpyxl

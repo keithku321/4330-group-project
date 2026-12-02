@@ -18,3 +18,6 @@ results/**
 *.log
 .vs/
 .claude/handoff/
+
+# Word/Excel lock files of documents open on this machine
+~$*

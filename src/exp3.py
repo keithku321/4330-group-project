@@ -38,11 +38,12 @@ def append(path, rec):
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
-async def answer(rag, question, mode, **param):
+async def answer(rag, question, mode, enable_rerank=False, **param):
     TRACKER.reset()
     t0 = time.perf_counter()
     r = await rag.aquery_llm(question, param=QueryParam(
-        mode=mode, response_type="Single Paragraph", enable_rerank=False, max_total_tokens=MAX_CONTEXT_TOKENS, **param))
+        mode=mode, response_type="Single Paragraph", enable_rerank=enable_rerank,
+        max_total_tokens=MAX_CONTEXT_TOKENS, **param))
     latency = time.perf_counter() - t0
     data, usage = r.get("data") or {}, TRACKER.get_usage()
     chunks = data.get("chunks", [])

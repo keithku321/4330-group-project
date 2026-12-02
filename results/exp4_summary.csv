@@ -1,0 +1,7 @@
+setting,system,n,rag_model,judge_model,hit,ndcg,faithfulness,answer_relevancy,token_f1,n_chunks,gold_chunk_share,n_entities,n_relations,prompt_tokens,completion_tokens,llm_calls,latency_s
+mix_k40,base,46,qwen2.5:14b,,0.913,0.833,,,0.359,3.804,0.74,74.37,68.109,12205.717,241.13,2.0,17.368
+mix_k40,rerank,46,qwen2.5:14b,,0.891,0.818,,,0.365,3.761,0.717,74.0,66.326,12170.587,241.087,2.0,70.802
+mix_k20,base,46,qwen2.5:14b,gemini-4-neon-low,0.957,0.822,0.806,0.933,0.358,6.457,0.562,37.739,35.37,12337.13,237.674,2.0,19.139
+mix_k20,rerank,46,qwen2.5:14b,gemini-4-neon-low,0.978,0.798,0.794,0.923,0.354,6.261,0.55,37.652,34.63,12306.609,251.109,2.0,57.841
+naive,base,46,qwen2.5:14b,,0.957,0.83,,,0.357,9.304,0.405,0.0,0.0,11750.783,213.978,1.0,17.11
+naive,rerank,46,qwen2.5:14b,,0.978,0.821,,,0.354,9.196,0.4,0.0,0.0,11984.174,223.043,1.0,45.608

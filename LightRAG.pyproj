@@ -25,12 +25,15 @@
     <Compile Include="src\exp1.py" />
     <Compile Include="src\exp2.py" />
     <Compile Include="src\exp3.py" />
+    <Compile Include="src\exp4.py" />
     <Compile Include="src\export.py" />
     <Compile Include="src\judge_setup.py" />
     <Compile Include="src\lightrag_setup.py" />
     <Compile Include="src\LightRAG.py" />
     <Compile Include="src\naive_rag.py" />
     <Compile Include="src\prep_data.py" />
+    <Compile Include="src\rerank.py" />
+    <Compile Include="src\report_data.py" />
   </ItemGroup>
   <ItemGroup>
     <Content Include=".gitignore" />
@@ -44,6 +47,9 @@
     <Content Include="configs\judge-qwen3.5-9b.Modelfile" />
     <Content Include="docs\HANDOVER.md" />
     <Content Include="docs\PLAN.md" />
+    <Content Include="docs\SessionP04_Group5_Final_Report_draft.docx" />
+    <Content Include="docs\SessionP04_Group5_Report_data.xlsx" />
+    <Content Include="docs\WORKLOG_2026-12-01_02.md" />
     <Content Include="README.md" />
     <Content Include="requirements.txt" />
     <Content Include="results\dsh-smoke\exp1_index_cost.json" />
@@ -83,6 +89,13 @@
     <Content Include="results\exp3_naive.jsonl" />
     <Content Include="results\exp3_scores.jsonl" />
     <Content Include="results\exp3_summary.csv" />
+    <Content Include="results\exp4_mix_k20.jsonl" />
+    <Content Include="results\exp4_mix_k40.jsonl" />
+    <Content Include="results\exp4_naive.jsonl" />
+    <Content Include="results\exp4_summary.csv" />
+    <Content Include="results\judge_deepseek-flash\exp4_scores.jsonl" />
+    <Content Include="results\judge_gemini-4-carbon-low\exp4_scores.jsonl" />
+    <Content Include="results\judge_gemini-4-neon-low\exp4_scores.jsonl" />
     <Content Include="results\scores.jsonl" />
     <Content Include="results\smoke\exp1_index_cost.json" />
     <Content Include="results\smoke\exp1_lightrag.jsonl" />
@@ -110,6 +123,9 @@
     <Folder Include="results\dsh-smoke\" />
     <Folder Include="results\dsh-smoke\judge_deepseek-flash\" />
     <Folder Include="results\dsh-smoke\share\" />
+    <Folder Include="results\judge_deepseek-flash\" />
+    <Folder Include="results\judge_gemini-4-carbon-low\" />
+    <Folder Include="results\judge_gemini-4-neon-low\" />
     <Folder Include="results\smoke\" />
     <Folder Include="results\smoke\judge_deepseek-flash\" />
     <Folder Include="share\" />

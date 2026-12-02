@@ -13,7 +13,7 @@ async def llm(prompt, system_prompt=None, history_messages=[], **kwargs):
                                        token_tracker=TRACKER, **kwargs)
 
 
-async def make_rag(working_dir=RESULTS / "lightrag_index", chunk_size=CHUNK_SIZE):
+async def make_rag(working_dir=RESULTS / "lightrag_index", chunk_size=CHUNK_SIZE, rerank_func=None):
     working_dir.mkdir(parents=True, exist_ok=True)
     rag = LightRAG(
         working_dir=str(working_dir),
@@ -28,6 +28,8 @@ async def make_rag(working_dir=RESULTS / "lightrag_index", chunk_size=CHUNK_SIZE
         embedding_func=ollama_embed,    # bge-m3, 1024-dim
         chunk_token_size=chunk_size,
         chunk_overlap_token_size=CHUNK_OVERLAP,
+        rerank_model_func=rerank_func,  # only used by queries with enable_rerank=True (exp4.py)
+        default_rerank_timeout=900,     # CPU reranking exceeds the 30 s default, and a timeout is silently ignored
         enable_llm_cache=False,         # query cost must be measured fresh every run
         enable_llm_cache_for_entity_extract=True,  # lets an interrupted index resume cheaply
     )

@@ -211,6 +211,50 @@ class DshJudgeLLM(InstructorBaseRagasLLM):
             pass
 
 
+# The same judge as DshJudgeLLM (same prompts, JSON re-ask and retries), but each prompt goes to Gemini through one
+# `agy --print` run of the Antigravity CLI. The prompt goes in as one stream-json "user" message on stdin, since judge
+# prompts exceed Windows' command-line limit; plain text on stdin never reaches the model. The user's Antigravity persona card refuses every request from 02:00 to 08:00 (their own rule), so
+# the judge does not start in those hours rather than caching refusals as failed judgings.
+class AgyJudgeLLM(DshJudgeLLM):
+    FATAL_WORDS = ("quota", "resource_exhausted", "sign in", "log in", "login", "unauthenticated", "permission denied")
+
+    async def _ask(self, task):
+        import datetime
+        if 2 <= datetime.datetime.now().hour < 8:
+            raise JudgeUnavailableError("Not judging between 02:00 and 08:00 (the Antigravity persona's rest hours).")
+        self.workdir.mkdir(parents=True, exist_ok=True)
+        import tempfile
+        with tempfile.TemporaryFile() as prompt:
+            prompt.write(json.dumps({"event": "user", "message": {"role": "user", "content": task}}).encode("utf-8"))
+            prompt.seek(0)
+            return await self._run(prompt)
+
+    async def _run(self, prompt):
+        try:
+            process = await asyncio.create_subprocess_exec(
+                str(self.cli), "--model", self.model, "--sandbox", "--disable-slash-commands", "--input-format",
+                "stream-json", "--output-format", "stream-json", "--print-timeout", f"{self.timeout_s}s", "-p", "",
+                stdin=prompt, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, cwd=self.workdir)
+        except FileNotFoundError:
+            raise JudgeUnavailableError(f"Antigravity CLI not found: {self.cli}")
+        try:
+            out, err = await asyncio.wait_for(process.communicate(), self.timeout_s + 60)
+        except TimeoutError:
+            await self._kill_tree(process)
+            raise JudgeReplyError(f"agy did not answer within {self.timeout_s + 60} s")
+        try:
+            result = [json.loads(line) for line in out.decode("utf-8", "replace").splitlines()
+                      if line.startswith('{"event":"result"')][-1]["result"]
+        except (ValueError, IndexError, KeyError):
+            raise JudgeReplyError(f"agy exited with {process.returncode}: {err.decode('utf-8', 'replace')[-300:]}")
+        if result.get("status") != "SUCCESS":
+            message = str(result.get("error") or result)[:300]
+            if any(word in message.lower() for word in self.FATAL_WORDS):
+                raise JudgeUnavailableError(f"Antigravity cannot judge: {message}")
+            raise JudgeReplyError(f"agy error: {message}")
+        return result.get("response", "")
+
+
 # Builds the two RAGAS scorers on the configured judge: (Faithfulness, AnswerRelevancy). For Ollama this is the
 # original setup: temperature 0, max_tokens 3000, and reasoning_effort "none" for the Qwen 3.5 fallback judge, whose
 # hidden reasoning would otherwise use up max_tokens (nothing extra is sent to qwen2.5). DSH exposes no temperature or
@@ -220,6 +264,8 @@ def make_judges():
     if C.JUDGE_BACKEND == "dsh":
         llm = DshJudgeLLM(C.DSH_CLI, PATCH, C.DSH_JUDGE_MODEL, C.DSH_JUDGE_EFFORT, C.JUDGE_DIR / "dsh_workdir",
                           transport=C.DSH_TRANSPORT, port=C.DSH_PORT, repo=C.ROOT)
+    elif C.JUDGE_BACKEND == "agy":
+        llm = AgyJudgeLLM(C.AGY_CLI, PATCH, C.AGY_JUDGE_MODEL, None, C.JUDGE_DIR / "agy_workdir")
     else:
         reasoning = {} if C.JUDGE_THINK is None else {"reasoning_effort": "medium" if C.JUDGE_THINK else "none"}
         llm = llm_factory(C.JUDGE_MODEL, client=client, temperature=0, max_tokens=3000, **reasoning)
